@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block nav %}
+<a href="/login">Login</a>
+<a href="/register">Register</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Welcome to Vulnerability Logger</h1>
+    <p>Track and manage file vulnerabilities with CWE classification.</p>
+    <a href="/register" class="btn">Get Started</a>
+    <a href="/login" class="btn">Login</a>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block nav %}
+<a href="/dashboard">Dashboard</a>
+<a href="/add-vulnerability">Add Vulnerability</a>
+<a href="/upload">Upload</a>
+<a href="/files">Files</a>
+<a href="/users">Users</a>
+<a href="#" onclick="logout()">Logout</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Dashboard</h1>
+    <p>Logged in as {{ user.email }}</p>
+    <a href="/add-vulnerability" class="btn">Add Vulnerability</a>
+</div>
+
+{% if vulnerabilities %}
+<div class="card">
+    <h2>Your Vulnerabilities</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>CWE</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in vulnerabilities %}
+            <tr>
+                <td>{{ v.file_name }}</td>
+                <td><a class="cwe-link" href="{{ v.cwe_url }}" target="_blank">{{ v.cwe_id }}</a> - {{ v.cwe_name }}</td>
+                <td>{{ v.description }}</td>
+                <td>{{ v.created_at.strftime('%Y-%m-%d') if v.created_at else '' }}</td>
+                <td>
+                    <button class="btn-danger" onclick="deleteVuln({{ v.id }})">Delete</button>
+                    <button onclick="toggleContents({{ v.id }})">View File</button>
+                </td>
+            </tr>
+            <tr id="contents-{{ v.id }}" style="display:none;">
+                <td colspan="5">
+                    <pre>{{ v.file_contents }}</pre>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <p>No vulnerabilities logged yet. <a href="/add-vulnerability">Add one</a>.</p>
+</div>
+{% endif %}
+
+<script>
+function toggleContents(id) {
+    const row = document.getElementById('contents-' + id);
+    row.style.display = row.style.display === 'none' ? 'table-row' : 'none';
+}
+
+async function deleteVuln(id) {
+    if (!confirm('Delete this vulnerability?')) return;
+    const res = await fetch('/api/vulnerabilities/' + id, { method: 'DELETE' });
+    if (res.ok) {
+        window.location.reload();
+    } else {
+        const err = await res.json();
+        alert(err.detail || 'Failed to delete');
+    }
+}
+
+async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/';
+}
+</script>
+{% endblock %}
