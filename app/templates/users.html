@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block nav %}
+<a href="/dashboard">Dashboard</a>
+<a href="/add-vulnerability">Add Vulnerability</a>
+<a href="/upload">Upload</a>
+<a href="/files">Files</a>
+<a href="/users">Users</a>
+<a href="#" onclick="logout()">Logout</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Users</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Email</th>
+                <th>Password</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.email }}</td>
+                <td><code>{{ u.password }}</code></td>
+                <td>{{ u.phone or '' }}</td>
+                <td>{{ u.address or '' }}</td>
+                <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<script>
+async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/';
+}
+</script>
+{% endblock %}

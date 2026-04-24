@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+{% block nav %}
+<a href="/">Home</a>
+<a href="/login">Login</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Register</h1>
+    <form id="registerForm">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" required>
+
+        <label for="phone">Phone Number</label>
+        <input type="text" id="phone" name="phone">
+
+        <label for="address">Address</label>
+        <textarea id="address" name="address" rows="2"></textarea>
+
+        <button type="submit">Register</button>
+    </form>
+    <div id="message"></div>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = {
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value,
+        phone: document.getElementById('phone').value,
+        address: document.getElementById('address').value,
+    };
+
+    const res = await fetch('/api/users', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data),
+    });
+
+    const msg = document.getElementById('message');
+    if (res.ok) {
+        msg.className = 'success';
+        msg.textContent = 'Registration successful! Redirecting to login...';
+        setTimeout(() => window.location.href = '/login', 1500);
+    } else {
+        const err = await res.json();
+        msg.className = 'error';
+        msg.textContent = err.detail || 'Registration failed';
+    }
+});
+</script>
+{% endblock %}
