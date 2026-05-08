@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Merge Vulnerabilities{% endblock %}
+{% block nav %}
+<a href="/dashboard">Dashboard</a>
+<a href="/add-vulnerability">Add Vulnerability</a>
+<a href="/merge-vulnerabilities">Merge Vulnerabilities</a>
+<a href="/upload">Upload</a>
+<a href="/files">Files</a>
+<a href="/users">Users</a>
+<a href="#" onclick="logout()">Logout</a>
+{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Merge Vulnerabilities</h1>
+    <p>Merge two similar vulnerabilities. The secondary will be deleted and its description appended to the primary.</p>
+    <form id="mergeForm">
+        <label for="primary_id">Primary Vulnerability (kept)</label>
+        <select id="primary_id" name="primary_id" required>
+            <option value="">Select primary...</option>
+            {% for v in vulnerabilities %}
+            <option value="{{ v.id }}" data-cwe="{{ v.cwe_id }}">#{{ v.id }} [{{ v.cwe_id }}] {{ v.file_name }} - {{ v.description[:60] }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="secondary_id">Secondary Vulnerability (merged in & deleted)</label>
+        <select id="secondary_id" name="secondary_id" required>
+            <option value="">Select secondary...</option>
+            {% for v in vulnerabilities %}
+            <option value="{{ v.id }}" data-cwe="{{ v.cwe_id }}">#{{ v.id }} [{{ v.cwe_id }}] {{ v.file_name }} - {{ v.description[:60] }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="merged_description">Merged Description (optional)</label>
+        <textarea id="merged_description" name="merged_description" rows="4" placeholder="Leave blank to auto-combine both descriptions..."></textarea>
+
+        <button type="submit">Merge Vulnerabilities</button>
+    </form>
+    <div id="message"></div>
+</div>
+
+<script>
+document.getElementById('mergeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const primaryId = parseInt(document.getElementById('primary_id').value);
+    const secondaryId = parseInt(document.getElementById('secondary_id').value);
+    const mergedDescription = document.getElementById('merged_description').value;
+
+    const data = {
+        primary_id: primaryId,
+        secondary_id: secondaryId,
+        merged_description: mergedDescription || null,
+    };
+
+    const res = await fetch('/api/vulnerabilities/merge', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data),
+    });
+
+    const msg = document.getElementById('message');
+    if (res.ok) {
+        msg.className = 'success';
+        msg.textContent = 'Vulnerabilities merged! Redirecting...';
+        setTimeout(() => window.location.href = '/dashboard', 1000);
+    } else {
+        const err = await res.json();
+        msg.className = 'error';
+        msg.textContent = err.detail || 'Failed to merge vulnerabilities';
+    }
+});
+
+async function logout() {
+    await fetch('/api/logout', { method: 'POST' });
+    window.location.href = '/';
+}
+</script>
+{% endblock %}

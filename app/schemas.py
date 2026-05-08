@@ -44,3 +44,9 @@ class VulnerabilityResponse(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+class VulnerabilityMergeRequest(BaseModel):
+    primary_id: int
+    secondary_id: int
+    merged_description: Optional[str] = None

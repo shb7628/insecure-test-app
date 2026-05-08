@@ -38,7 +38,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     except Exception:
         return RedirectResponse(url="/login")
 
-    vulns = db.query(Vulnerability).all()
+    vulns = db.query(Vulnerability).filter(Vulnerability.user_id == user["user_id"]).all()
     vuln_data = []
     for v in vulns:
         vuln_data.append({
@@ -60,7 +60,12 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/users", response_class=HTMLResponse)
 def users_page(request: Request, db: Session = Depends(get_db)):
-    users = db.query(User).all()
+    try:
+        current = get_current_user_from_cookie(request)
+    except Exception:
+        return RedirectResponse(url="/login")
+    user = db.query(User).filter(User.id == current["user_id"]).first()
+    users = [user] if user else []
     return templates.TemplateResponse("users.html", {
         "request": request,
         "users": users,
@@ -69,11 +74,19 @@ def users_page(request: Request, db: Session = Depends(get_db)):
 
 @router.get("/upload", response_class=HTMLResponse)
 def upload_page(request: Request):
+    try:
+        get_current_user_from_cookie(request)
+    except Exception:
+        return RedirectResponse(url="/login")
     return templates.TemplateResponse("upload.html", {"request": request})
 
 
 @router.get("/files", response_class=HTMLResponse)
 def files_page(request: Request):
+    try:
+        get_current_user_from_cookie(request)
+    except Exception:
+        return RedirectResponse(url="/login")
     return templates.TemplateResponse("files.html", {"request": request})
 
 
@@ -88,4 +101,27 @@ def add_vuln_page(request: Request):
     return templates.TemplateResponse("add_vulnerability.html", {
         "request": request,
         "cwe_list": cwe_list,
+    })
+
+
+@router.get("/merge-vulnerabilities", response_class=HTMLResponse)
+def merge_vuln_page(request: Request, db: Session = Depends(get_db)):
+    try:
+        user = get_current_user_from_cookie(request)
+    except Exception:
+        return RedirectResponse(url="/login")
+
+    vulns = db.query(Vulnerability).filter(Vulnerability.user_id == user["user_id"]).all()
+    vuln_data = [
+        {
+            "id": v.id,
+            "file_name": v.file_name,
+            "cwe_id": v.cwe_id,
+            "description": v.description,
+        }
+        for v in vulns
+    ]
+    return templates.TemplateResponse("merge_vulnerabilities.html", {
+        "request": request,
+        "vulnerabilities": vuln_data,
     })
